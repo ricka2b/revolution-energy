@@ -1,0 +1,311 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import Simulador from '../components/consumidor/Simulador.astro';
+import club from '../assets/hive-club-app.webp';
+import heroPoster from '../assets/hive-hero.jpg';
+import heroVideo from '../assets/hero-landing-optimized.webm';
+import heroVideoFallback from '../assets/hero-landing-compat.mp4';
+import '../styles/economize.css';
+
+const proposalAssets = import.meta.glob<ImageMetadata>('../assets/proposta-hive/*', {
+  eager: true,
+  import: 'default',
+});
+const photo = (name: string) => proposalAssets[`../assets/proposta-hive/${name}.webp`];
+const graphic = (name: string) => proposalAssets[`../assets/proposta-hive/${name}.svg`];
+const logo = graphic('logo');
+
+// Percentual divulgado para a oferta geral. Os exemplos da proposta são por perfil.
+const maxDiscount = 20;
+const contact = `https://wa.me/551130037195?text=${encodeURIComponent('Olá! Quero saber se minha conta de luz pode receber desconto com a Hive Energy.')}`;
+
+const company = [
+  { title: 'Experiência em energia', text: 'O Grupo GVS atua no setor desde 2002.', image: 'empresa-historico' },
+  { title: 'Da geração à comercialização', text: 'O grupo projeta, constrói e opera ativos de geração de energia.', image: 'empresa-operacao' },
+  { title: 'Portfólio diversificado', text: 'Ativos em diferentes fontes renováveis.', image: 'empresa-portfolio' },
+  { title: 'Sustentabilidade', text: 'Geração renovável para ampliar o acesso à energia limpa.', image: 'empresa-sustentabilidade' },
+  { title: 'Presença nacional', text: 'Ativos em operação e projetos em expansão pelo Brasil.', image: 'empresa-brasil' },
+];
+
+const sources = [
+  ['Hidráulica', 'fonte-hidraulica'],
+  ['Biogás', 'fonte-biogas'],
+  ['Solar', 'fonte-solar'],
+  ['Eólica', 'fonte-eolica'],
+];
+
+const clients = [
+  ['Unimed', 'cliente-unimed'],
+  ['Sicoob', 'cliente-sicoob'],
+  ['Sicredi', 'cliente-sicredi'],
+  ['Drogaria Araujo', 'cliente-araujo'],
+  ['TIM', 'cliente-tim'],
+  ['Magalu', 'cliente-magalu'],
+];
+
+const flow = [
+  { title: 'A usina gera', text: 'Usinas renováveis injetam energia na rede da concessionária. A geração é convertida em créditos.', image: 'fluxo-usina' },
+  { title: 'A rede entrega', text: 'Sua distribuidora continua abastecendo sua casa ou empresa pela mesma rede.', image: 'fluxo-rede' },
+  { title: 'Você economiza', text: 'Os créditos compensam parte do consumo e a energia compensada é cobrada com o desconto contratado.', image: 'fluxo-casa' },
+];
+
+const benefits = [
+  { title: 'Menos na conta de luz', text: 'Veja o desconto sobre a energia compensada após a ativação.', image: 'vantagem-economia' },
+  { title: 'Sem obra ou instalação', text: 'Sem comprar placas ou mudar o padrão elétrico do imóvel.', image: 'vantagem-obra' },
+  { title: 'Sem taxa de adesão', text: 'A proposta prevê adesão sem investimento inicial ou prazo de fidelidade.', image: 'vantagem-taxas' },
+  { title: 'Mesma distribuidora', text: 'O fornecimento e o atendimento da rede continuam com a concessionária.', image: 'vantagem-fornecimento' },
+];
+
+const steps = [
+  { title: 'Assinatura do contrato', text: 'Após a análise da conta, o titular recebe o contrato digital com as condições da adesão.', icon: 'passo-contrato' },
+  { title: 'Início da implantação', text: 'A equipe orienta o cliente sobre a ativação e explica o que acontece até a primeira cobrança.', icon: 'passo-kickoff' },
+  { title: 'Rateio dos créditos', text: 'A distribuidora processa a alocação de energia de acordo com o seu calendário.', icon: 'passo-rateio' },
+  { title: 'Primeiro desconto', text: 'A economia começa quando os créditos são compensados na fatura.', icon: 'passo-desconto' },
+  { title: 'Sucesso do cliente', text: 'A equipe acompanha sua entrada e ajuda a entender a economia ao longo do tempo.', icon: 'passo-sucesso' },
+  { title: 'Atendimento', text: 'Conte com o suporte da Hive para esclarecer dúvidas sobre sua adesão e suas faturas.', icon: 'passo-atendimento' },
+];
+
+const clubCategories = [
+  { icon: 'clinic', title: 'Farmácias' },
+  { icon: 'gym', title: 'Esporte' },
+  { icon: 'play', title: 'Cinema' },
+  { icon: 'market', title: 'Compras' },
+] as const;
+
+const questions = [
+  { question: 'Quem pode participar?', answer: 'Residências e negócios podem consultar a disponibilidade. Na proposta, o consumo mínimo é de 100 kWh compensáveis por unidade. A Hive verifica endereço, distribuidora e perfil de consumo. O titular da conta é quem assina o contrato.' },
+  { question: 'Quando o desconto começa?', answer: 'A proposta indica de 90 a 120 dias em média para o início da compensação. A data depende da aprovação do cadastro e do ciclo da sua distribuidora.' },
+  { question: 'Vou receber duas faturas?', answer: 'Na modalidade apresentada, sim. Uma vem da distribuidora, com os valores devidos a ela. A outra é da Hive + GV Energia, referente à energia compensada com o desconto contratado.' },
+  { question: 'Já tenho placas solares. Posso aderir?', answer: 'Se as placas não cobrem todo o consumo, a Hive pode avaliar a possibilidade de complementar a diferença.' },
+  { question: 'Como funciona o cancelamento?', answer: 'A proposta prevê solicitação por e-mail com aviso prévio mínimo de 90 dias. Confira as condições no contrato antes da assinatura.' },
+];
+---
+
+<Layout
+  title="Pague menos na sua conta de luz | Hive Energy"
+  description="Conheça a geração distribuída da Hive Energy. Simule quanto pode economizar na conta de luz, sem obras ou investimento inicial."
+  showAnnouncement={false}
+  enableMotion={false}
+>
+  <div class="consumer-page" id="inicio">
+    <header class="consumer-top consumer-wrap">
+      <a href="#inicio" class="consumer-brand" aria-label="Hive Energy, início"><img src={logo.src} alt="Hive" width={logo.width} height={logo.height} /></a>
+      <nav aria-label="Navegação principal">
+        <a href="#empresa">A empresa</a>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#hive-club">Hive Club</a>
+      </nav>
+      <a class="consumer-button consumer-button--outline" href="#simulador">Simular economia</a>
+    </header>
+
+    <main id="conteudo">
+      <section class="consumer-hero" aria-labelledby="hero-title">
+        <div class="hero-media" aria-hidden="true">
+          <Image src={heroPoster} alt="" width={1200} widths={[480, 800, 1200]} sizes="100vw" priority />
+          <video class="hero-background-video" muted loop playsinline preload="none" tabindex="-1">
+            <source src={heroVideo} type="video/webm" />
+            <source src={heroVideoFallback} type="video/mp4" />
+          </video>
+        </div>
+        <div class="consumer-wrap hero-content">
+          <div class="hero-copy">
+            <h1 id="hero-title">Pague menos <em>na conta de luz.</em></h1>
+            <p>Economize com energia renovável <strong>sem pagar nada para começar.</strong> Sem instalar placas, sem obras e com a mesma distribuidora.</p>
+            <a class="consumer-button" href="#simulador">Simular minha economia</a>
+          </div>
+        </div>
+      </section>
+
+      <div class="consumer-wrap">
+        <Simulador {contact} {maxDiscount} />
+
+        <section class="consumer-section" id="empresa" aria-labelledby="company-title">
+          <div class="company-banner">
+            <Image src={photo('painel-abertura')} alt="" widths={[480, 850, 1350]} sizes="(max-width: 760px) 94vw, 1260px" />
+            <div>
+              <p class="section-label">A empresa</p>
+              <h2 id="company-title">Quem está por trás da sua economia.</h2>
+              <p>A Hive Energy conecta consumidores à energia renovável das usinas do Grupo GVS.</p>
+            </div>
+          </div>
+
+          <div class="company-grid">
+            {company.map(({ title, text, image }) => (
+              <article class="proposal-photo-card">
+                <Image src={photo(image)} alt="" widths={[360, 680, 960]} sizes="(max-width: 760px) 94vw, 630px" />
+                <div><h3>{title}</h3><p>{text}</p></div>
+              </article>
+            ))}
+          </div>
+
+          <div class="sources-panel">
+            <h3>Nossas fontes <em>de energia</em></h3>
+            <div class="proposal-four-grid">
+              {sources.map(([title, image]) => (
+                <article class="proposal-photo-card source-card">
+                  <Image src={photo(image)} alt="" widths={[260, 460, 650]} sizes="(max-width: 760px) 48vw, 330px" />
+                  <div><h4>{title}</h4></div>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          <div class="client-panel">
+            <h3>Alguns clientes apresentados pelo Grupo GVS</h3>
+            <ul>
+              {clients.map(([name, image]) => <li><Image src={photo(image)} alt={name} /></li>)}
+            </ul>
+          </div>
+        </section>
+
+        <section class="consumer-section" id="como-funciona" aria-labelledby="process-title">
+          <header class="section-heading">
+            <h2 id="process-title">Como funciona a <em>geração distribuída</em></h2>
+            <p>Uma usina gera energia, a distribuidora entrega e você recebe créditos na sua conta.</p>
+          </header>
+          <ol class="energy-flow">
+            {flow.map(({ title, text, image }, index) => (
+              <li>
+                <Image src={photo(image)} alt="" widths={[240, 400, 560]} sizes="(max-width: 760px) 240px, 320px" />
+                {index < flow.length - 1 && <img class="flow-arrow" src={graphic('fluxo-seta').src} alt="" width={graphic('fluxo-seta').width} height={graphic('fluxo-seta').height} />}
+                <h3>{title}</h3><p>{text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section class="consumer-section" aria-labelledby="benefits-title">
+          <header class="section-heading">
+            <h2 id="benefits-title">Economia <em>sem mudar sua rotina.</em></h2>
+          </header>
+          <div class="proposal-four-grid benefit-grid">
+            {benefits.map(({ title, text, image }) => (
+              <article class="proposal-photo-card">
+                <Image src={photo(image)} alt="" widths={[310, 500, 690]} sizes="(max-width: 760px) 94vw, 330px" />
+                <div><h3>{title}</h3><p>{text}</p></div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section class="consumer-section invoices-section" id="faturas" aria-labelledby="invoice-title">
+          <header class="section-heading">
+            <h2 id="invoice-title">Como funcionam as <em>duas faturas</em></h2>
+            <p>Você paga os encargos da distribuidora e a energia compensada com desconto. Compare a soma das duas com a sua conta anterior.</p>
+          </header>
+          <div class="invoice-grid">
+            <article class="invoice-card invoice-card--network">
+              <div class="invoice-brand"><Icon name="plug" /> Distribuidora</div>
+              <p>Fatura da concessionária</p>
+              <ul>
+                <li><Icon name="check" size={18} /> Custo de disponibilidade, quando aplicável</li>
+                <li><Icon name="check" size={18} /> Iluminação pública e demais encargos</li>
+                <li><Icon name="check" size={18} /> Consumo que não foi compensado</li>
+              </ul>
+            </article>
+            <article class="invoice-card invoice-card--hive">
+              <div class="invoice-brand"><Icon name="sun" /> Hive + GV Energia</div>
+              <p>Fatura de energia compensada</p>
+              <ul>
+                <li><Icon name="check" size={18} /> Energia compensada pelos créditos</li>
+                <li><Icon name="check" size={18} /> Desconto aplicado conforme o contrato</li>
+                <li><Icon name="check" size={18} /> Economia demonstrada na cobrança</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <section class="consumer-section club-panel" id="hive-club" aria-labelledby="club-title">
+          <div class="club-copy">
+            <p class="section-label">Hive Club</p>
+            <h2 id="club-title">Sua economia <em>vai além da energia.</em></h2>
+            <p>Clientes Hive Energy têm acesso gratuito ao Hive Club, com descontos em farmácias, produtos de bem-estar e marcas como Nike, Netshoes, Petz e Cinemark.</p>
+            <ul class="club-categories">
+              {clubCategories.map(({ icon, title }) => <li><Icon name={icon} size={18} /> {title}</li>)}
+            </ul>
+            <p class="club-note">As ofertas variam conforme as condições do clube.</p>
+          </div>
+          <div class="club-visual">
+            <Image src={club} alt="Aplicativo Hive Club com convênio de farmácia e ofertas" widths={[320, 480, 630]} sizes="(max-width: 760px) 75vw, 400px" />
+          </div>
+        </section>
+
+        <section class="consumer-section" id="adesao" aria-labelledby="steps-title">
+          <header class="section-heading">
+            <h2 id="steps-title">Da adesão ao <em>primeiro desconto.</em></h2>
+          </header>
+          <ol class="steps-grid">
+            {steps.map(({ title, text, icon }) => {
+              const asset = graphic(icon);
+              return <li><img src={asset.src} width={asset.width} height={asset.height} alt="" loading="lazy" /><h3>{title}</h3><p>{text}</p></li>;
+            })}
+          </ol>
+        </section>
+
+        <section class="consumer-section faq-section" id="duvidas" aria-labelledby="faq-title">
+          <header class="section-heading">
+            <h2 id="faq-title">Antes de <em>aderir.</em></h2>
+          </header>
+          <div class="faq-items">
+            {questions.map(({ question, answer }) => (
+              <details><summary>{question}<span class="faq-indicator" aria-hidden="true"></span></summary><p>{answer}</p></details>
+            ))}
+          </div>
+        </section>
+
+        <section class="consumer-section final-panel" aria-labelledby="contact-title">
+          <div>
+            <h2 id="contact-title">Veja quanto a sua conta pode baixar.</h2>
+            <p>Tenha uma fatura recente em mãos para consultar disponibilidade e confirmar as condições.</p>
+          </div>
+          <a class="consumer-button consumer-button--white" href={contact} target="_blank" rel="noopener noreferrer"><Icon name="message" size={21} /> Consultar minha conta</a>
+        </section>
+      </div>
+    </main>
+
+    <footer class="consumer-footer consumer-wrap">
+      <a href="#inicio" class="consumer-brand" aria-label="Hive Energy, voltar ao início"><img src={logo.src} alt="Hive" width={logo.width} height={logo.height} /></a>
+      <p>© {new Date().getFullYear()} Hive Energy</p>
+      <div>
+        <a href="https://energy.hiveglobal.com.br/" target="_blank" rel="noopener noreferrer">Site oficial</a>
+        <a href="/politica-de-privacidade/">Política de privacidade</a>
+      </div>
+    </footer>
+  </div>
+</Layout>
+
+<script>
+  const video = document.querySelector<HTMLVideoElement>('.hero-background-video');
+
+  if (video) {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let inView = true;
+
+    const syncPlayback = () => {
+      if (inView && !reducedMotion.matches) {
+        void video.play().catch(() => {
+          // When autoplay is unavailable, the hero keeps its cover image.
+        });
+      } else {
+        video.pause();
+      }
+    };
+
+    video.addEventListener('playing', () => {
+      video.setAttribute('data-ready', '');
+    });
+    reducedMotion.addEventListener('change', syncPlayback);
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        syncPlayback();
+      }).observe(video);
+    } else {
+      syncPlayback();
+    }
+  }
+</script>

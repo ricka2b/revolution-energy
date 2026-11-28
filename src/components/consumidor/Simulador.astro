@@ -1,0 +1,185 @@
+---
+import Icon from '../Icon.astro';
+
+interface Props {
+  contact: string;
+  maxDiscount: number;
+}
+
+const { contact, maxDiscount } = Astro.props;
+const connections = [
+  { label: 'Monofásico', minimum: 30 },
+  { label: 'Bifásico', minimum: 50 },
+  { label: 'Trifásico', minimum: 100 },
+];
+const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const defaultBill = 350;
+const defaultCharges = 50;
+const defaultSaving = (defaultBill - defaultCharges) * maxDiscount / 100;
+---
+
+<section class="consumer-section simulator" id="simulador" aria-labelledby="simulator-title">
+  <header class="section-heading">
+    <h2 id="simulator-title">Quanto você pode <em>economizar?</em></h2>
+    <p>Informe o valor médio da sua conta e veja a diferença no mês e no ano.</p>
+  </header>
+
+  <div class="simulator-grid" data-simulator data-rate={maxDiscount}>
+    <div class="simulator-controls">
+      <fieldset>
+        <legend>Tipo de ligação</legend>
+        <div class="connection-options">
+          {connections.map(({ label, minimum }) => (
+            <label>
+              <input type="radio" name="energy-connection" value={minimum} checked={minimum === defaultCharges} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div class="bill-entry">
+        <label for="bill-value">Sua conta por mês</label>
+        <div class="currency-input">
+          <span aria-hidden="true">R$</span>
+          <input id="bill-value" type="text" inputmode="decimal" value="350" maxlength="14" autocomplete="off" aria-describedby="bill-value-error" />
+        </div>
+      </div>
+      <p class="input-error" id="bill-value-error" data-bill-error hidden>Informe um valor entre R$ 0 e R$ 100.000.</p>
+      <label class="sr-only" for="bill-range">Ajustar valor mensal da conta</label>
+      <input id="bill-range" type="range" min="0" max="3000" step="0.01" value={defaultBill} aria-valuetext={currency.format(defaultBill)} />
+      <div class="range-labels" aria-hidden="true"><span>R$ 0</span><span data-range-limit>R$ 3.000</span></div>
+
+      <details class="simulation-options">
+        <summary>Ajustar cobranças fora do desconto</summary>
+        <p>O custo mínimo estimado usa R$ 1 por kWh como referência. Se souber o valor que continuará sendo cobrado pela distribuidora, inclua aqui o total com os demais encargos aplicáveis.</p>
+        <div class="bill-entry">
+          <label for="bill-charges">Parcela sem desconto</label>
+          <div class="currency-input">
+            <span aria-hidden="true">R$</span>
+            <input id="bill-charges" type="text" inputmode="decimal" value="50" maxlength="14" autocomplete="off" aria-describedby="bill-charges-error" />
+          </div>
+        </div>
+        <p class="input-error" id="bill-charges-error" data-charges-error hidden>Informe um valor entre R$ 0 e R$ 100.000.</p>
+      </details>
+    </div>
+
+    <div class="simulation-results" aria-labelledby="result-title">
+      <div class="result-highlight">
+        <div class="result-caption" id="result-title"><Icon name="trending" size={20} /> Economia em 12 meses</div>
+        <strong data-result="year">{currency.format(defaultSaving * 12)}</strong>
+      </div>
+      <dl class="result-details">
+        <div><dt>Sem Hive</dt><dd data-result="before">{currency.format(defaultBill)}</dd></div>
+        <div><dt>Com Hive, estimado</dt><dd data-result="total">{currency.format(defaultBill - defaultSaving)}</dd></div>
+        <div><dt>Parcela fora do desconto</dt><dd data-result="charges">{currency.format(defaultCharges)}</dd></div>
+        <div><dt>Parcela com desconto</dt><dd data-result="eligible">{currency.format(defaultBill - defaultCharges)}</dd></div>
+        <div class="result-saving"><dt>Economia por mês</dt><dd data-result="month">{currency.format(defaultSaving)}</dd></div>
+      </dl>
+      <p class="sr-only" aria-live="polite" data-result="announcement"></p>
+      <a class="consumer-button consumer-button--white" href={contact} target="_blank" rel="noopener noreferrer"><Icon name="message" size={20} /> Consultar minha conta</a>
+    </div>
+  </div>
+  <p class="simulation-note">Cenário ilustrativo de {maxDiscount}% sobre a parcela elegível, com 12 meses de consumo constante. A economia real depende da fatura, da distribuidora e das condições do seu contrato.</p>
+  <noscript><p class="simulation-note">Ative o JavaScript para personalizar a simulação. Os valores acima mostram um exemplo.</p></noscript>
+</section>
+
+<script>
+  const simulator = document.querySelector<HTMLElement>('[data-simulator]');
+  const bill = simulator?.querySelector<HTMLInputElement>('#bill-value');
+  const range = simulator?.querySelector<HTMLInputElement>('#bill-range');
+  const charges = simulator?.querySelector<HTMLInputElement>('#bill-charges');
+
+  if (simulator && bill && range && charges) {
+    const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+    const wholeCurrency = new Intl.NumberFormat('pt-BR', {
+      style: 'currency', currency: 'BRL', maximumFractionDigits: 0,
+    });
+    const decimal = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
+    const rate = Number(simulator.dataset.rate) / 100;
+    const initialRangeMax = Number(range.max);
+    const maximumAmount = 100_000;
+    const resultFields = new Map(
+      [...simulator.querySelectorAll<HTMLElement>('[data-result]')].map((element) => [element.dataset.result, element]),
+    );
+    let announcementTimer: ReturnType<typeof setTimeout>;
+
+    function parseCents(input: string) {
+      const clean = input.trim().replace(/^R\$\s*/i, '').replace(/\s/g, '');
+      if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?$|^\d+\.\d{1,2}$/.test(clean)) return null;
+      const number = Number(clean.includes(',') || /\.\d{3}(?:\.|$)/.test(clean)
+        ? clean.replace(/\./g, '').replace(',', '.')
+        : clean);
+      return number <= maximumAmount ? Math.round(number * 100) : null;
+    }
+
+    function showError(input: HTMLInputElement, key: string, invalid: boolean) {
+      const message = simulator?.querySelector<HTMLElement>(`[data-${key}-error]`);
+      if (message) message.hidden = !invalid;
+      if (invalid) input.setAttribute('aria-invalid', 'true');
+      else input.removeAttribute('aria-invalid');
+    }
+
+    function update(announce = true) {
+      if (!simulator || !bill || !range || !charges) return;
+      const billCents = parseCents(bill.value);
+      const chargeCents = parseCents(charges.value);
+      showError(bill, 'bill', billCents === null);
+      showError(charges, 'charges', chargeCents === null);
+      clearTimeout(announcementTimer);
+      if (billCents === null || chargeCents === null) {
+        for (const field of resultFields.values()) field.textContent = '—';
+        return;
+      }
+
+      const excluded = Math.min(billCents, chargeCents);
+      const eligible = billCents - excluded;
+      const monthlySavings = Math.round(eligible * rate);
+      const values = {
+        year: monthlySavings * 12,
+        before: billCents,
+        month: monthlySavings,
+        charges: excluded,
+        eligible,
+        total: billCents - monthlySavings,
+      };
+      for (const [key, cents] of Object.entries(values)) {
+        const field = resultFields.get(key);
+        if (field) field.textContent = currency.format(cents / 100);
+      }
+
+      range.value = String(billCents / 100);
+      range.style.setProperty('--progress', `${Number(range.value) / Number(range.max) * 100}%`);
+      range.setAttribute('aria-valuetext', currency.format(Number(range.value)));
+      const live = resultFields.get('announcement');
+      if (announce && live) {
+        announcementTimer = setTimeout(() => {
+          live.textContent = `Economia estimada de ${currency.format(monthlySavings / 100)} por mês e ${currency.format(values.year / 100)} em 12 meses.`;
+        }, 260);
+      }
+    }
+
+    bill.addEventListener('input', () => {
+      const cents = parseCents(bill.value);
+      if (cents !== null) {
+        const upperLimit = Math.max(initialRangeMax, Math.ceil(cents / 100_000) * 1000);
+        range.max = String(upperLimit);
+        const label = simulator.querySelector('[data-range-limit]');
+        if (label) label.textContent = wholeCurrency.format(upperLimit);
+      }
+      update();
+    });
+    range.addEventListener('input', () => {
+      bill.value = decimal.format(Number(range.value));
+      update();
+    });
+    charges.addEventListener('input', () => update());
+    simulator.querySelectorAll<HTMLInputElement>('[name="energy-connection"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        charges.value = radio.value;
+        update();
+      });
+    });
+    update(false);
+  }
+</script>
