@@ -113,7 +113,7 @@ const questions = [
         <div class="consumer-wrap hero-content">
           <div class="hero-copy">
             <h1 id="hero-title">Pague menos <em>na conta de luz.</em></h1>
-            <p>Economize com energia renovável <strong>sem pagar nada para começar.</strong> Sem instalar placas, sem obras e com a mesma distribuidora.</p>
+            <p><span>Economize com energia renovável <strong>sem pagar nada para começar.</strong></span>{' '}<span>Sem instalar placas, sem obras e com a mesma distribuidora.</span></p>
             <a class="consumer-button" href="#simulador">Simular minha economia</a>
           </div>
         </div>
@@ -123,14 +123,9 @@ const questions = [
         <Simulador {contact} {maxDiscount} />
 
         <section class="consumer-section" id="empresa" aria-labelledby="company-title">
-          <div class="company-banner">
-            <Image src={photo('painel-abertura')} alt="" widths={[480, 850, 1350]} sizes="(max-width: 760px) 94vw, 1260px" />
-            <div>
-              <p class="section-label">A empresa</p>
-              <h2 id="company-title">Quem está por trás da sua economia.</h2>
-              <p>A Hive Energy conecta consumidores à energia renovável das usinas do Grupo GVS.</p>
-            </div>
-          </div>
+          <header class="section-heading">
+            <h2 id="company-title">Quem está por trás <em>da sua economia.</em></h2>
+          </header>
 
           <div class="company-grid">
             {company.map(({ title, text, image }) => (
@@ -154,10 +149,15 @@ const questions = [
           </div>
 
           <div class="client-panel">
-            <h3>Alguns clientes apresentados pelo Grupo GVS</h3>
-            <ul>
-              {clients.map(([name, image]) => <li><Image src={photo(image)} alt={name} /></li>)}
-            </ul>
+            <h3 id="client-title">Alguns de nossos clientes:</h3>
+            <div class="client-marquee" role="region" aria-labelledby="client-title" tabindex="0">
+              <ul>
+                {clients.map(([name, image]) => <li><Image src={photo(image)} alt={name} /></li>)}
+              </ul>
+              <ul aria-hidden="true">
+                {clients.map(([, image]) => <li><Image src={photo(image)} alt="" /></li>)}
+              </ul>
+            </div>
           </div>
         </section>
 
