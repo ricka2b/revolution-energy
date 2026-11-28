@@ -1,0 +1,107 @@
+---
+import Icon from '../Icon.astro';
+
+interface Props {
+  contact: string;
+}
+
+const { contact } = Astro.props;
+const endpoint = import.meta.env.PUBLIC_ECONOMIZE_ENDPOINT || 'https://n8n.a2baceleradora.com.br/webhook/hive-energy-economize';
+---
+
+<dialog id="economize-contact" class="consumer-contact-dialog" aria-labelledby="economize-contact-title" aria-describedby="economize-contact-description">
+  <button type="button" class="consumer-dialog-close" data-close-economize-contact aria-label="Fechar formulário">×</button>
+  <h2 id="economize-contact-title">Consultar minha conta</h2>
+  <p id="economize-contact-description">Preencha seus dados para continuar no WhatsApp.</p>
+  <form class="consumer-contact-form" method="post" data-endpoint={endpoint} data-contact={contact}>
+    <label for="economize-name">Nome</label>
+    <input id="economize-name" name="nome" autocomplete="name" maxlength="120" required />
+    <label for="economize-email">E-mail</label>
+    <input id="economize-email" name="email" type="email" autocomplete="email" maxlength="254" required />
+    <label for="economize-phone">Telefone com DDD</label>
+    <input id="economize-phone" name="telefone" type="tel" inputmode="tel" autocomplete="tel" maxlength="22" placeholder="(31) 99999-9999" required />
+    <p class="consumer-contact-privacy">Seus dados serão usados para responder à sua solicitação. Leia a <a href="/politica-de-privacidade/" target="_blank" rel="noopener">política de privacidade</a>.</p>
+    <button class="consumer-button consumer-contact-submit" type="submit">
+      <span>Continuar no WhatsApp</span> <Icon name="arrow-right" size={20} />
+    </button>
+    <p class="consumer-contact-status" role="status"></p>
+  </form>
+</dialog>
+
+<script>
+  import { normalizePhone } from '../../lib/maratona-start';
+
+  const dialog = document.querySelector<HTMLDialogElement>('#economize-contact');
+  const form = dialog?.querySelector<HTMLFormElement>('form');
+  const closeButton = dialog?.querySelector<HTMLButtonElement>('[data-close-economize-contact]');
+  const name = form?.querySelector<HTMLInputElement>('[name=nome]');
+  const email = form?.querySelector<HTMLInputElement>('[name=email]');
+  const phone = form?.querySelector<HTMLInputElement>('[name=telefone]');
+  const submit = form?.querySelector<HTMLButtonElement>('[type=submit]');
+  const submitLabel = submit?.querySelector('span');
+  const status = form?.querySelector<HTMLElement>('[role=status]');
+
+  if (dialog && form && closeButton && name && email && phone && submit && submitLabel && status) {
+    let opener: HTMLButtonElement | undefined;
+    let pending: { name: string; email: string; phone: string; id: string } | undefined;
+
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-open-economize-contact]')) {
+      button.addEventListener('click', () => {
+        if (dialog.open) return;
+        opener = button;
+        dialog.showModal();
+        name.focus();
+      });
+    }
+
+    closeButton.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('cancel', event => {
+      if (submit.disabled) event.preventDefault();
+    });
+    dialog.addEventListener('close', () => opener?.focus());
+    for (const field of [name, email, phone]) {
+      field.addEventListener('input', () => field.setCustomValidity(''));
+    }
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (submit.disabled) return;
+
+      const enteredName = name.value.trim();
+      const enteredEmail = email.value.trim().toLowerCase();
+      const normalized = normalizePhone(phone.value);
+      name.setCustomValidity(enteredName ? '' : 'Informe seu nome.');
+      email.setCustomValidity(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(enteredEmail) ? '' : 'Informe um e-mail válido.');
+      phone.setCustomValidity(normalized ? '' : 'Informe um telefone válido com DDD.');
+      if (!form.reportValidity() || !normalized) return;
+
+      if (pending?.name !== enteredName || pending.email !== enteredEmail || pending.phone !== normalized) {
+        pending = { name: enteredName, email: enteredEmail, phone: normalized, id: Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-') };
+      }
+      const body = new URLSearchParams({ nome: pending.name, email: pending.email, telefone: pending.phone, cadastro_id: pending.id });
+      const endpoint = form.dataset.endpoint;
+      const target = form.dataset.contact;
+      if (!endpoint || !target) {
+        status.textContent = 'O atendimento está temporariamente indisponível.';
+        return;
+      }
+
+      status.textContent = '';
+      form.setAttribute('aria-busy', 'true');
+      submit.disabled = closeButton.disabled = true;
+      submitLabel.textContent = 'Enviando…';
+      try {
+        const response = await fetch(endpoint, { method: 'POST', body, signal: AbortSignal.timeout(20000) });
+        if (!response.ok || (await response.json()).ok !== true) throw new Error('Falha no envio');
+        status.textContent = 'Cadastro recebido. Abrindo o WhatsApp…';
+        window.location.assign(target);
+      } catch {
+        status.textContent = 'Não foi possível enviar seus dados. Tente novamente.';
+      } finally {
+        form.removeAttribute('aria-busy');
+        submit.disabled = closeButton.disabled = false;
+        submitLabel.textContent = 'Continuar no WhatsApp';
+      }
+    });
+  }
+</script>

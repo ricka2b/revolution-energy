@@ -2,11 +2,10 @@
 import Icon from '../Icon.astro';
 
 interface Props {
-  contact: string;
   maxDiscount: number;
 }
 
-const { contact, maxDiscount } = Astro.props;
+const { maxDiscount } = Astro.props;
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const defaultBill = 425;
 const estimatedCharges = 50;
@@ -39,7 +38,7 @@ const defaultSaving = (defaultBill - estimatedCharges) * maxDiscount / 100;
         <div><dt>Economia anual</dt><dd data-result="year">{currency.format(defaultSaving * 12)}</dd></div>
       </dl>
       <p class="sr-only" aria-live="polite" data-simulation-announcement></p>
-      <a class="consumer-button consumer-button--simulation" href={contact} target="_blank" rel="noopener noreferrer">Quero economizar agora <Icon name="arrow-right" size={24} /></a>
+      <button class="consumer-button consumer-button--simulation consumer-button--pulse" type="button" data-open-economize-contact aria-haspopup="dialog" aria-controls="economize-contact">Quero economizar agora <Icon name="arrow-right" size={24} /></button>
     </div>
   </div>
   <noscript><p class="simulation-note">Ative o JavaScript para personalizar a simulação. Os valores acima mostram um exemplo.</p></noscript>

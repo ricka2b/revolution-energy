@@ -4,6 +4,7 @@ import type { ImageMetadata } from 'astro';
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
 import Simulador from '../components/consumidor/Simulador.astro';
+import ContactDialog from '../components/consumidor/ContactDialog.astro';
 import club from '../assets/hive-club-app.webp';
 import heroPoster from '../assets/hive-hero.jpg';
 import heroVideo from '../assets/hero-landing-optimized.webm';
@@ -127,7 +128,7 @@ const questions = [
       </section>
 
       <div class="consumer-wrap">
-        <Simulador {contact} {maxDiscount} />
+        <Simulador {maxDiscount} />
 
         <section class="consumer-section" id="empresa" aria-labelledby="company-title">
           <header class="section-heading">
@@ -268,10 +269,9 @@ const questions = [
             <h2 id="contact-title">Veja quanto a sua conta pode baixar.</h2>
             <p>Tenha uma fatura recente em mãos para consultar disponibilidade e confirmar as condições.</p>
           </div>
-          <a class="consumer-button" href={contact} target="_blank" rel="noopener noreferrer">
-            <Icon name="message" size={21} />
-            <span class="consumer-contact-label">Consultar minha conta <small>{contactPhone}</small></span>
-          </a>
+          <button class="consumer-button consumer-button--white consumer-button--pulse" type="button" data-open-economize-contact aria-haspopup="dialog" aria-controls="economize-contact">
+            Consultar minha conta <Icon name="arrow-right" size={24} />
+          </button>
         </section>
       </div>
     </main>
@@ -284,6 +284,7 @@ const questions = [
         <a href="/politica-de-privacidade/">Política de privacidade</a>
       </div>
     </footer>
+    <ContactDialog {contact} />
   </div>
 </Layout>
 
