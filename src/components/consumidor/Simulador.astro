@@ -39,7 +39,7 @@ const defaultSaving = (defaultBill - estimatedCharges) * maxDiscount / 100;
         <div><dt>Economia anual</dt><dd data-result="year">{currency.format(defaultSaving * 12)}</dd></div>
       </dl>
       <p class="sr-only" aria-live="polite" data-simulation-announcement></p>
-      <a class="consumer-button consumer-button--white" href={contact} target="_blank" rel="noopener noreferrer">Quero economizar agora <Icon name="message" size={20} /></a>
+      <a class="consumer-button consumer-button--simulation" href={contact} target="_blank" rel="noopener noreferrer">Quero economizar agora <Icon name="arrow-right" size={24} /></a>
     </div>
   </div>
   <noscript><p class="simulation-note">Ative o JavaScript para personalizar a simulação. Os valores acima mostram um exemplo.</p></noscript>

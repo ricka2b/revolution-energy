@@ -20,11 +20,18 @@ const logo = graphic('logo');
 
 // Percentual divulgado para a oferta geral. Os exemplos da proposta são por perfil.
 const maxDiscount = 20;
-const contact = `https://wa.me/551130037195?text=${encodeURIComponent('Olá! Quero saber se minha conta de luz pode receber desconto com a Hive Energy.')}`;
+const contactPhone = '+55 31 99521-2060';
+const contact = `https://wa.me/${contactPhone.replace(/\D/g, '')}?text=${encodeURIComponent('Olá! Quero saber se minha conta de luz pode receber desconto com a Hive Energy.')}`;
 
 const company = [
   { title: 'Experiência em energia', text: 'O Grupo GVS atua no setor desde 2002.', image: 'empresa-historico' },
-  { title: 'Da geração à comercialização', text: 'O grupo projeta, constrói e opera ativos de geração de energia.', image: 'empresa-operacao' },
+  {
+    title: 'Da geração à comercialização',
+    text: 'O grupo projeta, constrói e opera ativos de geração de energia.',
+    image: 'empresa-operacao',
+    widths: [480, 680, 960, 1440, 1844],
+    sizes: '(max-width: 420px) calc(100vw - 2rem), (max-width: 760px) 46vw, (max-width: 1325px) 70vw, 922px',
+  },
   { title: 'Portfólio diversificado', text: 'Ativos em diferentes fontes renováveis.', image: 'empresa-portfolio' },
   { title: 'Sustentabilidade', text: 'Geração renovável para ampliar o acesso à energia limpa.', image: 'empresa-sustentabilidade' },
   { title: 'Presença nacional', text: 'Ativos em operação e projetos em expansão pelo Brasil.', image: 'empresa-brasil' },
@@ -98,7 +105,7 @@ const questions = [
         <a href="#como-funciona">Como funciona</a>
         <a href="#hive-club">Hive Club</a>
       </nav>
-      <a class="consumer-button consumer-button--outline" href="#simulador">Simular economia</a>
+      <a class="consumer-button" href="#simulador">Simular economia</a>
     </header>
 
     <main id="conteudo">
@@ -114,7 +121,7 @@ const questions = [
           <div class="hero-copy">
             <h1 id="hero-title">Pague menos <em>na conta de luz.</em></h1>
             <p><span>Economize com energia renovável <strong>sem pagar nada para começar.</strong></span>{' '}<span>Sem instalar placas, sem obras e com a mesma distribuidora.</span></p>
-            <a class="consumer-button" href="#simulador">Simular minha economia</a>
+            <a class="consumer-button" href="#simulador">Simular minha economia <Icon name="arrow-down" size={20} /></a>
           </div>
         </div>
       </section>
@@ -128,9 +135,9 @@ const questions = [
           </header>
 
           <div class="company-grid">
-            {company.map(({ title, text, image }) => (
+            {company.map(({ title, text, image, widths = [360, 680, 960], sizes = '(max-width: 760px) 94vw, 630px' }) => (
               <article class="proposal-photo-card">
-                <Image src={photo(image)} alt="" widths={[360, 680, 960]} sizes="(max-width: 760px) 94vw, 630px" />
+                <Image src={photo(image)} alt="" class={image} {widths} {sizes} />
                 <div><h3>{title}</h3><p>{text}</p></div>
               </article>
             ))}
@@ -261,7 +268,10 @@ const questions = [
             <h2 id="contact-title">Veja quanto a sua conta pode baixar.</h2>
             <p>Tenha uma fatura recente em mãos para consultar disponibilidade e confirmar as condições.</p>
           </div>
-          <a class="consumer-button consumer-button--white" href={contact} target="_blank" rel="noopener noreferrer"><Icon name="message" size={21} /> Consultar minha conta</a>
+          <a class="consumer-button" href={contact} target="_blank" rel="noopener noreferrer">
+            <Icon name="message" size={21} />
+            <span class="consumer-contact-label">Consultar minha conta <small>{contactPhone}</small></span>
+          </a>
         </section>
       </div>
     </main>

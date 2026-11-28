@@ -46,6 +46,7 @@ body:has(.consumer-page) {
 .consumer-top nav a:hover, .consumer-footer a:hover { text-decoration: underline var(--consumer-purple) 2px; text-underline-offset: .23em; }
 
 .consumer-button {
+  --cta-glow: color-mix(in srgb, var(--consumer-purple) 38%, transparent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -55,19 +56,17 @@ body:has(.consumer-page) {
   border: 1px solid transparent;
   border-radius: .85rem;
   background: var(--consumer-purple);
-  color: var(--consumer-on-purple);
-  font-size: 1rem;
+  box-shadow: 0 .45rem 1.25rem var(--cta-glow);
+  color: white;
+  font-size: 1.1875rem;
   font-weight: 700;
   text-align: center;
-  transition: background-color .2s, color .2s, border-color .2s;
+  transition: background-color .2s, border-color .2s, box-shadow .2s;
 }
 
 .consumer-button svg { flex: none; }
-.consumer-button:hover { border-color: var(--consumer-on-purple); }
-.consumer-button--outline { min-height: 2.8rem; padding: .55rem 1rem; border-color: var(--consumer-purple); color: var(--consumer-ink); background: transparent; font-size: .9rem; }
-.consumer-button--outline:hover { background: var(--consumer-lavender); }
-.consumer-button--white { color: var(--consumer-ink); background: white; }
-.consumer-button--white:hover { background: var(--consumer-lavender); border-color: var(--consumer-purple); }
+.consumer-button:hover { border-color: var(--consumer-on-purple); box-shadow: 0 .55rem 1.45rem var(--cta-glow); }
+.consumer-top > .consumer-button { min-height: 2.8rem; padding: .55rem 1rem; color: var(--consumer-on-purple); font-size: .94rem; }
 
 .section-label {
   display: flex;
@@ -131,8 +130,24 @@ body:has(.consumer-page) {
 .result-details > div { container-type: inline-size; padding: .7rem .95rem .95rem; border-radius: 1.2rem; background: var(--consumer-purple); color: white; text-align: center; }
 .result-details dt { font-size: min(1.2rem, 6.1cqw); font-weight: 700; white-space: nowrap; }
 .result-details dd { margin: .35rem 0 0; padding: .3rem .45rem; border-radius: .6rem; background: var(--consumer-ink); color: white; font-size: min(2.6rem, 12.5cqw); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.05em; line-height: 1.17; white-space: nowrap; }
-.simulation-results .consumer-button { justify-content: space-between; width: 100%; padding-inline: 1.2rem; border-radius: 999px; }
-.simulation-results .consumer-button svg { color: var(--consumer-purple); }
+.consumer-button--simulation { justify-content: space-between; width: 100%; min-height: 3.7rem; padding-inline: 1.2rem; border-radius: 999px; }
+.consumer-button--simulation > svg { padding: .35rem; box-sizing: content-box; border-radius: 50%; background: #fff2; }
+
+@keyframes consumer-cta-pulse {
+  0% { box-shadow: 0 0 0 0 var(--cta-glow), 0 .45rem 1.25rem var(--cta-glow); }
+  75%, 100% { box-shadow: 0 0 0 .65rem transparent, 0 .45rem 1.25rem var(--cta-glow); }
+}
+
+@keyframes consumer-cta-arrow {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(.3rem); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .consumer-button--simulation { animation: consumer-cta-pulse 2.4s ease-out infinite; }
+  .consumer-button--simulation > svg { animation: consumer-cta-arrow 2.4s ease-in-out infinite; }
+}
+
 .simulation-note { margin: .8rem .25rem 0; color: var(--consumer-muted); font-size: .875rem; }
 
 .club-panel { position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr .78fr; min-height: 28rem; border-radius: var(--consumer-radius); background: var(--consumer-line); }
@@ -163,6 +178,8 @@ body:has(.consumer-page) {
 .final-panel h2 { color: white; font-size: min(4rem, 5.85cqw); }
 .final-panel p { margin-top: .65rem; color: #eee; }
 .final-panel .consumer-button { flex: none; }
+.consumer-contact-label { display: grid; gap: .2rem; line-height: 1.2; }
+.consumer-contact-label small { color: var(--consumer-on-purple); font-size: .875rem; }
 .consumer-footer { margin-top: 2rem; color: var(--consumer-muted); font-size: .875rem; }
 
 .consumer-page h2 em, .consumer-page h3 em {
@@ -227,7 +244,7 @@ body:has(.consumer-page) {
   text-wrap: balance;
 }
 
-.hero-copy .consumer-button { margin-top: 1.45rem; box-shadow: 0 .7rem 2.5rem #12072266; color: white; font-size: 1.1875rem; }
+.hero-copy .consumer-button { margin-top: 1.45rem; }
 .hero-copy .consumer-button:hover { background: #5232bb; border-color: transparent; }
 
 @media (min-width: 620px) {
@@ -287,9 +304,16 @@ body:has(.consumer-page) {
 .benefit-grid { margin-top: 1.6rem; }
 .benefit-grid .proposal-photo-card { min-height: clamp(16.5rem, 29vw, 24rem); }
 .benefit-grid .proposal-photo-card::before { background: linear-gradient(0deg, #000, #000a 48%, transparent 100%); }
-.company-grid > :nth-child(3) > img { object-position: 57% 45%; }
-.company-grid > :nth-child(4) > img { object-position: center 44%; }
-.company-grid > :nth-child(5) > img { object-position: right center; }
+.company-grid .empresa-operacao { object-position: 85.3% 18%; }
+.company-grid .empresa-sustentabilidade { object-position: center 79.7%; }
+
+@media (min-width: 761px) {
+  .company-grid .empresa-operacao {
+    /* Match the Figma image layer's zoom and upper-right framing. */
+    transform: scale(1.512);
+    transform-origin: 85.3% 50%;
+  }
+}
 
 .client-panel {
   container-type: inline-size;
