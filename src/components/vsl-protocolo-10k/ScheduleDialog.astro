@@ -68,6 +68,7 @@ import { LINKS, VSL_FORM_ENDPOINT } from "../../site.config";
 
 <script>
   import { normalizePhone } from "../../lib/maratona-start";
+  import { VSL_FORM_SUCCESS_URL } from "../../site.config";
 
   const modal = document.querySelector<HTMLDialogElement>("#vsl-agendar");
   const trigger = document.querySelector<HTMLButtonElement>("[data-vsl-cta]");
@@ -144,9 +145,23 @@ import { LINKS, VSL_FORM_ENDPOINT } from "../../site.config";
         });
 
         completed = true;
-        const analytics = window as typeof window & { dataLayer?: Record<string, unknown>[] };
-        (analytics.dataLayer ??= []).push({ event: "FormSubmit", form_id: "cheik-captura" });
         status.textContent = "Dados enviados.";
+
+        let redirecting = false;
+        const redirect = () => {
+          if (redirecting) return;
+          redirecting = true;
+          window.location.assign(VSL_FORM_SUCCESS_URL);
+        };
+
+        window.setTimeout(redirect, 1800);
+        const analytics = window as typeof window & { dataLayer?: Record<string, unknown>[] };
+        (analytics.dataLayer ??= []).push({
+          event: "FormSubmit",
+          form_id: "cheik-captura",
+          eventCallback: redirect,
+          eventTimeout: 1600,
+        });
       } catch {
         status.textContent = "Não foi possível enviar seus dados. Tente novamente.";
       } finally {

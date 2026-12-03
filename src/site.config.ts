@@ -27,6 +27,9 @@ export const CONFIRMATION_FORM_ENDPOINT =
 /** Método HTTP do formulário. */
 export const FORM_METHOD = "POST";
 
+/** Destino após o envio do formulário da VSL. */
+export const VSL_FORM_SUCCESS_URL = "https://cheik.a2baceleradora.com.br/hive-energy-obrigado/";
+
 /** Página exibida somente depois que o lead é entregue ao webhook. */
 export const FORM_SUCCESS_PATH = "/obrigado/";
 
