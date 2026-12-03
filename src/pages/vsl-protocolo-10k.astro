@@ -1,0 +1,216 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ScheduleDialog from "../components/vsl-protocolo-10k/ScheduleDialog.astro";
+import desktop from "../assets/vsl-protocolo-10k/desktop.webp";
+import mobile from "../assets/vsl-protocolo-10k/mobile.webp";
+import logo from "../assets/vsl-protocolo-10k/protocolo.svg";
+
+const playerId = "vid-6a84b732e70d1029e352f724";
+const videoUrl = "https://scripts.converteai.net/0eaaf6d1-bfea-462d-b07d-ee77aeae2eef/players/6a84b732e70d1029e352f724/v4/player.js";
+---
+
+<Layout
+  title="VSL – Protocolo 10K | Hive Energy"
+  description="Descubra o passo a passo para conquistar clientes, gerar economia na conta de energia e construir uma carteira."
+  showAnnouncement={false}
+  enableMotion={false}
+>
+  <main id="conteudo" class="vsl-page" style={`--vsl-desktop: url("${desktop.src}"); --vsl-mobile: url("${mobile.src}");`}>
+    <section class="vsl-intro" aria-labelledby="vsl-title">
+      <img class="vsl-logo" src={logo.src} alt="Protocolo 10K" width="453" height="95" />
+      <h1 id="vsl-title">Saiba como ganhar de <b>3 a 15 mil reais</b> por mês</h1>
+      <p class="vsl-summary">Descubra o passo a passo para <strong>conquistar clientes</strong>, <strong>gerar economia na conta de energia</strong> e criar uma carteira que paga <strong>comissões todos os meses</strong>, mesmo <strong>começando do zero.</strong></p>
+
+      <div class="vsl-video">
+        <vturb-smartplayer id={playerId} data-vsl-player={videoUrl}>
+          <div class="vturb-player-placeholder"></div>
+        </vturb-smartplayer>
+        <div class="vsl-video-error" data-vsl-error hidden>
+          <p>Não foi possível carregar o vídeo.</p>
+          <button type="button" data-vsl-retry>Tentar novamente</button>
+        </div>
+      </div>
+
+      <div class="vsl-gate" data-vsl-gate hidden>
+        <button class="vsl-cta" data-vsl-cta type="button" aria-haspopup="dialog" aria-controls="vsl-agendar">
+          Agende sua reunião
+        </button>
+      </div>
+      <noscript><p>Ative o JavaScript para assistir ao vídeo e abrir o formulário.</p></noscript>
+    </section>
+
+    <ScheduleDialog />
+  </main>
+</Layout>
+
+<style>
+  @font-face {
+    font-family: "Inter Tight";
+    src: url("../assets/vsl-protocolo-10k/inter-tight.woff2") format("woff2");
+    font-weight: 300 700;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Inter Tight";
+    src: url("../assets/vsl-protocolo-10k/inter-tight-semibold-italic.woff2") format("woff2");
+    font-weight: 600;
+    font-style: italic;
+    font-display: swap;
+  }
+  .vsl-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #000 var(--vsl-desktop) center top / cover no-repeat;
+    color: #fff;
+  }
+  .vsl-intro {
+    width: min(100%, 750px);
+    min-height: 100vh;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    text-align: center;
+  }
+  .vsl-logo {
+    display: block;
+    width: auto;
+    height: 46px;
+    max-width: 100%;
+    margin-bottom: 7.8px;
+  }
+  h1, .vsl-summary, .vsl-cta { font-family: "Inter Tight", sans-serif; }
+  h1 {
+    max-width: 100%;
+    margin: 0 0 -15px;
+    color: #fff;
+    font-size: 39px;
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: -.03em;
+    letter-spacing: -3%;
+    text-wrap: wrap;
+    white-space: nowrap;
+  }
+  h1 b {
+    font-weight: 600;
+    font-style: italic;
+    color: #7f60fd;
+    background: linear-gradient(270deg, #fff 0%, #9c9c9c 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .vsl-summary {
+    width: 100%;
+    margin: 0;
+    color: #eee;
+    font-size: 20px;
+    font-weight: 300;
+    line-height: 1.3;
+    letter-spacing: -.7px;
+  }
+  .vsl-summary strong { font-weight: 500; }
+  .vsl-video { position: relative; width: 100%; background: #000; }
+  vturb-smartplayer { display: block; width: 100%; }
+  .vturb-player-placeholder { width: 100%; aspect-ratio: 16 / 9; }
+  .vsl-video-error { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; background: #090912; }
+  .vsl-video-error[hidden] { display: none; }
+  .vsl-video-error button { padding: .7em 1.15em; border: 1px solid #aaa; border-radius: .5rem; background: transparent; color: #fff; }
+  .vsl-gate { width: min(100%, 372px); }
+  .vsl-cta {
+    display: block;
+    width: 100%;
+    padding: 15px 40px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(-45deg, #a0a0a0 0%, #1a1a1a 100%);
+    box-shadow: 0 0 20px -5px #a0a0a0;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -.1px;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .vsl-cta:focus-visible { outline: 2px solid #bdadff; outline-offset: 4px; }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes vsl-pulse {
+      70% { box-shadow: 0 0 0 30px transparent; }
+      100% { box-shadow: 0 0 0 0 transparent; }
+    }
+    .vsl-cta { animation: vsl-pulse 1s infinite; }
+  }
+  @media (max-width: 767px) {
+    .vsl-page { background-image: var(--vsl-mobile); background-position: center; }
+    .vsl-intro { width: min(100%, 340px); padding-top: 80px; justify-content: flex-start; }
+    .vsl-logo { height: 41px; margin-bottom: 6.6px; }
+    h1 {
+      width: min(calc(100% + 6px), 100vw);
+      max-width: none;
+      font-size: 35px;
+      line-height: 1.2;
+      white-space: normal;
+      text-wrap: pretty;
+    }
+    .vsl-summary { font-size: 16px; line-height: 1.2; letter-spacing: -.6px; }
+  }
+</style>
+
+<script>
+  interface VturbPlayer extends HTMLElement {
+    onTime(
+      seconds: number,
+      callback: () => void,
+      options: { once: boolean; inSmartAutoPlay: boolean },
+    ): Promise<void>;
+  }
+
+  const delaySeconds = 300;
+  const player = document.querySelector<VturbPlayer>("[data-vsl-player]");
+  const playerUrl = player?.dataset.vslPlayer;
+  const errorPanel = document.querySelector<HTMLElement>("[data-vsl-error]");
+  const gate = document.querySelector<HTMLElement>("[data-vsl-gate]");
+
+  if (player && playerUrl && errorPanel && gate) {
+    const storageKey = `vsl-cta:${player.id}:${delaySeconds}`;
+    try {
+      gate.hidden = localStorage.getItem(storageKey) !== "true";
+    } catch {
+      // O botão também funciona quando o navegador bloqueia o armazenamento.
+    }
+
+    player.addEventListener("player:ready", () => {
+      if (!gate.hidden) return;
+
+      void player.onTime(delaySeconds, () => {
+        gate.hidden = false;
+        try {
+          localStorage.setItem(storageKey, "true");
+        } catch {
+          // A exibição do botão independe da gravação desta preferência.
+        }
+      }, { once: true, inSmartAutoPlay: true });
+    }, { once: true });
+
+    const load = () => {
+      errorPanel.hidden = true;
+      const tag = document.createElement("script");
+      tag.src = playerUrl;
+      tag.async = true;
+      tag.addEventListener("error", () => {
+        tag.remove();
+        errorPanel.hidden = false;
+      }, { once: true });
+      document.head.append(tag);
+    };
+
+    errorPanel.querySelector("[data-vsl-retry]")?.addEventListener("click", load);
+    load();
+  }
+</script>

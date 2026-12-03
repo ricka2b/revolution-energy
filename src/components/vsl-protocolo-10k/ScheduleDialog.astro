@@ -1,0 +1,163 @@
+---
+import logo from "../../assets/vsl-protocolo-10k/hive-energy.svg";
+import { LINKS, VSL_FORM_ENDPOINT } from "../../site.config";
+---
+
+<dialog id="vsl-agendar" aria-labelledby="vsl-form-title">
+  <button class="close" data-vsl-close type="button" aria-label="Fechar formulário">×</button>
+  <div class="dialog-content">
+    <img class="form-logo" src={logo.src} width="980" height="304" alt="Hive Energy" />
+    <h2 id="vsl-form-title">Preencha seus dados para prosseguir:</h2>
+    <form action={VSL_FORM_ENDPOINT} method="post">
+      <label class="sr-only" for="vsl-nome">Nome</label>
+      <input id="vsl-nome" name="Nome" placeholder="Nome" autocomplete="name" maxlength="120" required />
+      <label class="sr-only" for="vsl-email">E-mail</label>
+      <input id="vsl-email" name="Email" type="email" placeholder="Email" autocomplete="email" maxlength="254" required />
+      <label class="sr-only" for="vsl-whatsapp">WhatsApp</label>
+      <input id="vsl-whatsapp" name="WhatsApp" type="tel" inputmode="tel" placeholder="WhatsApp" autocomplete="tel" maxlength="24" required />
+      <input name="conjunto" type="hidden" />
+      <input name="anuncio" type="hidden" />
+      <input name="form_id" type="hidden" value="fab4814" />
+      <input name="form_name" type="hidden" value="cheik-captura" />
+      <div class="consent">
+        <input type="checkbox" id="vsl-consent" name="No Label field_acad484" required checked />
+        <label for="vsl-consent">Autorizo o contato e o tratamento dos meus dados conforme a <a href={LINKS.privacidade} target="_blank" rel="noopener noreferrer">política de privacidade</a>.</label>
+      </div>
+      <button class="submit" type="submit">Comece agora mesmo!</button>
+      <p class="status" data-vsl-status role="status" tabindex="-1" hidden></p>
+    </form>
+  </div>
+</dialog>
+
+<style>
+  dialog { inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; padding: 80px 18px; margin: 0; border: none; color: #fff; background: #000000de; overflow-y: auto; }
+  dialog::backdrop { background: transparent; backdrop-filter: blur(8px); }
+  dialog[open] { display: grid; place-items: center; }
+  :global(html:has(#vsl-agendar[open])) { overflow: hidden; }
+  .dialog-content { width: min(100%, 560px); display: grid; justify-items: center; gap: 15px; }
+  .form-logo { width: auto; max-width: 100%; height: 50px; object-fit: contain; }
+  .close { position: fixed; top: 12px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #222; color: #fff; font-size: 29px; line-height: 1; z-index: 1; }
+  h2 { margin: 0; font-family: "Inter Tight", sans-serif; font-size: 30px; font-weight: 400; line-height: 35px; text-align: center; }
+  form { width: 100%; display: grid; gap: 15px; }
+  form > input:not([type=hidden]) { width: 100%; min-height: 40px; color: #fff; font: inherit; font-size: 13px; font-weight: 400; line-height: 1.4; padding: 5px 14px; background: #ffffff1f; border: 1px solid #ffffff1f; backdrop-filter: blur(10px); border-radius: 12px; }
+  form > input::placeholder { color: #d9d6df; opacity: 1; }
+  .consent { display: flex; align-items: start; gap: 8px; color: #fff; font-size: 12px; line-height: 1.5; }
+  .consent input { accent-color: #7f60fd; flex: none; margin: 2px 0 0; }
+  .consent a { color: #ded4ff; text-decoration: underline; }
+  .submit { padding: 15px 20px; border: 0; border-radius: 24px; background: #7f60fd; color: #fff; font-family: "Inter Tight", sans-serif; font-size: 18px; font-weight: 700; line-height: 1; text-transform: uppercase; transition: background-color .3s; }
+  .submit:hover { background-color: #000; }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes form-pulse {
+      70% { box-shadow: 0 0 0 30px transparent; }
+      100% { box-shadow: 0 0 0 0 transparent; }
+    }
+    .submit { box-shadow: 0 0 20px -5px #7f60fd; animation: form-pulse 1s infinite; }
+  }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; opacity: .75; }
+  :is(input, button, a):focus-visible { outline: 2px solid #bdadff; outline-offset: 4px; }
+  .status { margin: 0; font-size: 16px; line-height: 1.5; }
+  .status[hidden] { display: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+  @media (max-width: 767px) {
+    .dialog-content { width: min(100%, 340px); }
+    .form-logo { height: 74px; margin-bottom: -11px; }
+    h2 { font-size: 20px; line-height: 1.2; }
+  }
+</style>
+
+<script>
+  import { normalizePhone } from "../../lib/maratona-start";
+
+  const modal = document.querySelector<HTMLDialogElement>("#vsl-agendar");
+  const trigger = document.querySelector<HTMLButtonElement>("[data-vsl-cta]");
+  const form = modal?.querySelector("form");
+  const close = modal?.querySelector<HTMLButtonElement>("[data-vsl-close]");
+  const submit = form?.querySelector<HTMLButtonElement>("[type=submit]");
+  const status = form?.querySelector<HTMLElement>("[data-vsl-status]");
+  const name = form?.querySelector<HTMLInputElement>("[name=Nome]");
+  const phone = form?.querySelector<HTMLInputElement>("[name=WhatsApp]");
+  const campaign = new URLSearchParams(location.search);
+
+  if (modal && trigger && form && close && submit && status && name && phone) {
+    for (const field of ["conjunto", "anuncio"]) {
+      const input = form.elements.namedItem(field);
+      if (input instanceof HTMLInputElement) input.value = campaign.get(field) ?? "";
+    }
+
+    let completed = false;
+    let sending = false;
+
+    trigger.addEventListener("click", () => {
+      modal.showModal();
+      (completed ? status : name).focus();
+    });
+    close.addEventListener("click", () => modal.close());
+    modal.addEventListener("click", event => {
+      if (event.target === modal && !sending) modal.close();
+    });
+    modal.addEventListener("cancel", event => {
+      if (sending) event.preventDefault();
+    });
+    modal.addEventListener("close", () => trigger.focus());
+    name.addEventListener("input", () => name.setCustomValidity(""));
+    phone.addEventListener("input", () => phone.setCustomValidity(""));
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (completed || sending) return;
+      const fullName = name.value.trim();
+      if (!fullName) {
+        name.setCustomValidity("Digite seu nome.");
+        name.reportValidity();
+        return;
+      }
+
+      const whatsapp = normalizePhone(phone.value);
+      if (!whatsapp) {
+        phone.setCustomValidity("Digite um WhatsApp válido com DDD.");
+        phone.reportValidity();
+        return;
+      }
+
+      sending = true;
+      close.disabled = submit.disabled = true;
+      submit.textContent = "Enviando…";
+      form.setAttribute("aria-busy", "true");
+      status.hidden = true;
+
+      try {
+        const payload = new URLSearchParams();
+        for (const [field, value] of new FormData(form)) {
+          if (typeof value === "string") payload.set(field, value);
+        }
+        payload.set("Nome", fullName);
+        payload.set("WhatsApp", whatsapp.replace(/^\+/, ""));
+        payload.set("Page URL", location.href);
+
+        await fetch(form.action, {
+          method: "POST",
+          mode: "no-cors",
+          keepalive: true,
+          body: payload,
+          signal: AbortSignal.timeout(22000),
+        });
+
+        completed = true;
+        const analytics = window as typeof window & { dataLayer?: Record<string, unknown>[] };
+        (analytics.dataLayer ??= []).push({ event: "FormSubmit", form_id: "cheik-captura" });
+        status.textContent = "Dados enviados.";
+      } catch {
+        status.textContent = "Não foi possível enviar seus dados. Tente novamente.";
+      } finally {
+        sending = false;
+        close.disabled = false;
+        submit.disabled = completed;
+        submit.textContent = completed ? "Dados enviados" : "Comece agora mesmo!";
+        form.removeAttribute("aria-busy");
+        status.hidden = false;
+        status.focus();
+      }
+    });
+  }
+</script>

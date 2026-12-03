@@ -16,6 +16,10 @@ export const FORM_ENDPOINT =
 export const SALES_LETTER_FORM_ENDPOINT =
   "https://uraumxiqidvtfrwucwey.supabase.co/functions/v1/webhook-lead-carta?token=e0f2f562fe4fa6655d9f62964e78f5aaf291b3e414b3c109";
 
+/** Webhook de captura usado no formulário da VSL Protocolo 10K. */
+export const VSL_FORM_ENDPOINT =
+  "https://uraumxiqidvtfrwucwey.supabase.co/functions/v1/webhook-lead-vsl?token=45fe1e211db9379220eec18c990f1bed4177e600d610f0b9";
+
 /** Web App do Google Apps Script usado somente pela confirmação do evento. */
 export const CONFIRMATION_FORM_ENDPOINT =
   "https://script.google.com/macros/s/AKfycbxiWMZ_XPwKxGaybTcWr_0pf-eIngeqYePTobF1xinAHKujH0m3di8AKcZbmS-JZ9sr/exec";
