@@ -107,8 +107,8 @@ import { LINKS, VSL_FORM_ENDPOINT } from "../../site.config";
       event.preventDefault();
       if (completed || sending) return;
       const fullName = name.value.trim();
-      if (!fullName) {
-        name.setCustomValidity("Digite seu nome.");
+      if (!/\p{L}.*\p{L}/u.test(fullName)) {
+        name.setCustomValidity("Digite seu nome com pelo menos duas letras.");
         name.reportValidity();
         return;
       }
